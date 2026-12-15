@@ -1,10 +1,12 @@
+name: ${NAME_APP:-app}                                                           # Nome do projeto (prefixo de containers, volumes e rede)
+
 services:                                                                        # Lista dos serviços (containers) do projeto
   postgres:                                                                      # Serviço do banco de dados
     image: postgres:18                                                           # Imagem oficial do PostgreSQL 18
-    restart: unless-stopped                                                      # Reinicia sozinho, a menos que você o pare
+    # restart: unless-stopped                                                      # Reinicia sozinho, a menos que você o pare
     environment:                                                                 # Variáveis de ambiente do banco
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}                                  # Usuário administrador
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}                          # Senha do administrador
+      POSTGRES_USER: ${POSTGRES_USER:-user}                                      # Usuário administrador
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-userpassword}                      # Senha do administrador
       POSTGRES_DB: ${POSTGRES_DB:-app}                                           # Banco criado na primeira inicialização
     ports:                                                                       # Portas publicadas (host:container)
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"                                  # Acesso ao banco somente pela sua máquina
@@ -17,11 +19,11 @@ services:                                                                       
       retries: 5                                                                 # Falhas seguidas até ficar "unhealthy"
 
   pgadmin:                                                                       # Serviço da interface web de administração
-    image: dpage/pgadmin4:${PGADMIN_VERSION:-9.20}                               # Imagem do pgAdmin com versão fixa
-    restart: unless-stopped                                                      # Reinicia sozinho, a menos que você o pare
+    image: dpage/pgadmin4:9.20                                                   # Imagem do pgAdmin com versão fixa
+    # restart: unless-stopped                                                      # Reinicia sozinho, a menos que você o pare
     environment:                                                                 # Variáveis de ambiente do pgAdmin
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}         # E-mail de login
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}               # Senha de login
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-user@example.com}          # E-mail de login
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-userpassword}        # Senha de login
     ports:                                                                       # Portas publicadas (host:container)
       - "127.0.0.1:${PGADMIN_PORT:-8080}:80"                                     # Interface web (porta padrão 8080)
     volumes:                                                                     # Volumes usados pelo pgAdmin

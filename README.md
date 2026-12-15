@@ -28,18 +28,21 @@ meu-projeto/
 Sem o `.env`, são usados os valores padrão do `docker-compose.yml`. Para personalizar, crie o arquivo `.env`:
 
 ```env
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=troque-esta-senha
+NAME_APP=app
+
+POSTGRES_USER=user
+POSTGRES_PASSWORD=userpassword
 POSTGRES_DB=app
 POSTGRES_PORT=5432
 
-PGADMIN_VERSION=9.20
-PGADMIN_DEFAULT_EMAIL=admin@example.com
-PGADMIN_DEFAULT_PASSWORD=troque-esta-senha
+PGADMIN_DEFAULT_EMAIL=user@example.com
+PGADMIN_DEFAULT_PASSWORD=userpassword
 PGADMIN_PORT=8080
 ```
 
-Se usar Git, adicione `.env` ao `.gitignore`.
+Você pode copiar o `.env.example` como ponto de partida. Se usar Git, adicione `.env` ao `.gitignore`.
+
+`NAME_APP` define o nome do projeto do Compose (padrão `app`). Ele vira o prefixo dos containers, volumes e rede, por exemplo `app-postgres-1`, `app-pgadmin-1`, `app_pgdata` e `app_pgadmindata`.
 
 ## 4. Suba os serviços
 
@@ -55,7 +58,11 @@ Na primeira vez, o Docker baixa as imagens, o que pode demorar alguns minutos.
 docker compose ps
 ```
 
-O serviço `postgres` deve aparecer como `healthy` e o `pgadmin` como em execução. O pgAdmin pode levar um pouco para responder na primeira inicialização.
+O serviço `postgres` deve aparecer como `healthy` e o `pgadmin` como em execução. O pgAdmin só inicia depois que o banco estiver saudável e pode levar um pouco para responder na primeira inicialização.
+
+As portas são publicadas apenas em `127.0.0.1`, então os serviços só são acessíveis a partir da sua máquina.
+
+Os containers não reiniciam sozinhos ao abrir o Docker Desktop, pois o `restart` está comentado no `docker-compose.yml`. Suba-os sempre que precisar.
 
 ## 6. Acesse o pgAdmin
 
@@ -63,8 +70,8 @@ Abra http://localhost:8080 (ou a porta definida em `PGADMIN_PORT`).
 
 | Campo | Valor padrão |
 |---|---|
-| E-mail | `admin@example.com` |
-| Senha | `admin` |
+| E-mail | `user@example.com` |
+| Senha | `userpassword` |
 
 Se você criou o `.env`, use os valores dele.
 
@@ -79,8 +86,8 @@ Se você criou o `.env`, use os valores dele.
 | Host name/address | `postgres` |
 | Port | `5432` |
 | Maintenance database | `app` |
-| Username | `postgres` |
-| Password | `postgres` |
+| Username | `user` |
+| Password | `userpassword` |
 
 4. Clique em **Save**.
 
@@ -96,7 +103,7 @@ Para conectar a partir da sua máquina (aplicação, DBeaver etc.), use o host `
 | Parar os serviços | `docker compose stop` |
 | Iniciar novamente | `docker compose start` |
 | Remover os containers (mantém os dados) | `docker compose down` |
-| Abrir o `psql` (usuário e banco padrão) | `docker compose exec postgres psql -U postgres -d app` |
+| Abrir o `psql` (usuário e banco padrão) | `docker compose exec postgres psql -U user -d app` |
 | Apagar tudo, **inclusive os dados** | `docker compose down -v` |
 
 ## 9. Problemas comuns
